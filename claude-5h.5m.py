@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # <xbar.title>Claude 5-hour window</xbar.title>
-# <xbar.desc>Shows how much of your Claude 5-hour usage window is left, as a small orange bar.</xbar.desc>
+# <xbar.desc>Shows how much of your Claude 5-hour usage window is left, as an orange ring next to a percent.</xbar.desc>
 # <swiftbar.hideAbout>true</swiftbar.hideAbout>
 # <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>
 # <swiftbar.hideDisablePlugin>true</swiftbar.hideDisablePlugin>
@@ -8,11 +8,14 @@
 # How it works
 #   1. Reads your Claude Code sign-in token from the macOS Keychain (read only).
 #   2. Asks Anthropic's usage endpoint (the same one /usage in Claude Code uses).
-#   3. Shows the percent LEFT in your 5-hour window with a small orange bar.
+#   3. Shows the percent LEFT in your 5-hour window with an orange ring.
 #
-# The file name ends in ".1m.py", so SwiftBar runs it every minute.
+# The file name ends in ".5m.py", so SwiftBar runs it every 5 minutes.
 # The script only calls the network every FETCH_EVERY_SECONDS. Between calls it
-# uses a saved copy, so the countdown stays current without hitting rate limits.
+# uses a saved copy, so it does not hit the endpoint's rate limit.
+#
+# The ring is drawn by a small helper, ".meter", built from meter.swift by install.sh
+# and kept next to this file. If the helper is missing, a plain bar is shown instead.
 
 import datetime
 import json
@@ -26,8 +29,8 @@ import urllib.request
 # ---- Settings you can change ------------------------------------------------
 SHOW = "percent"          # "percent" -> 62%   "time" -> 2h14m   "both" -> 62% 2h14m
 FETCH_EVERY_SECONDS = 300 # keep this at 5 minutes or more; the endpoint rate-limits hard
-TEXT_COLOR = "white"      # "white" or "black": match the other text in your menu bar
-LOW_PERCENT = 15          # at or below this percent left, the fill turns red
+TEXT_COLOR = "white"      # "white" or "black": match the other text in your menu bar (it depends on your wallpaper)
+LOW_PERCENT = 15          # fallback bar only: at or below this percent left, the fill turns red
 FILL_COLOR = (217, 119, 87)  # Anthropic orange (#D97757)
 LOW_COLOR = (229, 72, 77)    # red for "almost out"
 # -----------------------------------------------------------------------------
@@ -129,8 +132,10 @@ def meter_png(left):
 
 
 def meter_battery(left):
-    """Percent text + battery glyph in one template image, drawn by the Swift helper."""
+    """Percent text + progress ring in one image, drawn by the Swift helper (.meter)."""
     helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".meter")
+    if not os.access(helper, os.X_OK):
+        return None
     r = subprocess.run([helper, str(left), TEXT_COLOR], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else None
 
