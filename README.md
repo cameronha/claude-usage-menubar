@@ -2,6 +2,10 @@
 
 A small meter in your Mac menu bar that shows how much of your Claude 5-hour usage window is left: a percent and an orange ring. Click it to see when the window resets.
 
+![The meter in the menu bar: "96%" and an orange ring, at the far left](screenshot.png)
+
+*At the far left: 96% of the 5-hour window is left. The orange ring empties as you use it.*
+
 It uses the same usage data that the `/usage` command in Claude Code shows.
 
 ## What you need
